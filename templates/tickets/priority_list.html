@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Приоритеты заявок{% endblock %}
+
+{% block content %}
+<h1>Приоритеты заявок</h1>
+
+<p>
+    <a href="{% url 'priority_create' %}">Добавить приоритет</a>
+</p>
+
+{% if priorities %}
+<table>
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Уровень</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for priority in priorities %}
+        <tr>
+            <td>{{ priority.name }}</td>
+            <td>{{ priority.level }}</td>
+            <td>
+                <a href="{% url 'priority_update' priority.pk %}">Изменить</a>
+                |
+                <a href="{% url 'priority_delete' priority.pk %}">Удалить</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Приоритеты пока не созданы.</p>
+{% endif %}
+
+<p>
+    <a href="{% url 'ticket_list' %}">Вернуться к заявкам</a>
+</p>
+{% endblock %}

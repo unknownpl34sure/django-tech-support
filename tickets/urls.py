@@ -20,4 +20,14 @@ urlpatterns = [
         views.category_delete_view,
         name="category_delete",
     ),
+    path("priorities/", views.priority_list_view, name="priority_list"),
+    path("priorities/create/", views.priority_create_view, name="priority_create"),
+    path(
+        "priorities/<int:pk>/edit/", views.priority_update_view, name="priority_update"
+    ),
+    path(
+        "priorities/<int:pk>/delete/",
+        views.priority_delete_view,
+        name="priority_delete",
+    ),
 ]

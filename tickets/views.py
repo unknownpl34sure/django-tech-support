@@ -10,6 +10,7 @@ from .forms import (
     TicketAssignForm,
     TicketStatusForm,
     CategoryForm,
+    PriorityForm,
 )
 from .models import Status, Ticket, Comment, TicketHistory, Category, Priority
 
@@ -295,4 +296,74 @@ def category_delete_view(request, pk):
 
     return render(
         request, "tickets/category_confirm_delete.html", {"category": category}
+    )
+
+
+@login_required
+def priority_list_view(request):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    priorities = Priority.objects.all().order_by("level")
+
+    return render(request, "tickets/priority_list.html", {"priorities": priorities})
+
+
+@login_required
+def priority_create_view(request):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    if request.method == "POST":
+        form = PriorityForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("priority_list")
+    else:
+        form = PriorityForm()
+
+    return render(
+        request,
+        "tickets/priority_form.html",
+        {"form": form, "title": "Создание приоритета"},
+    )
+
+
+@login_required
+def priority_update_view(request, pk):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    priority = get_object_or_404(Priority, pk=pk)
+
+    if request.method == "POST":
+        form = PriorityForm(request.POST, instance=priority)
+
+        if form.is_valid():
+            form.save()
+            return redirect("priority_list")
+    else:
+        form = PriorityForm(instance=priority)
+
+    return render(
+        request,
+        "tickets/priority_form.html",
+        {"form": form, "title": "Редактирование приоритета"},
+    )
+
+
+@login_required
+def priority_delete_view(request, pk):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    priority = get_object_or_404(Priority, pk=pk)
+
+    if request.method == "POST":
+        priority.delete()
+        return redirect("priority_list")
+
+    return render(
+        request, "tickets/priority_confirm_delete.html", {"priority": priority}
     )

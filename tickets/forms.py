@@ -1,5 +1,5 @@
 from django import forms
-from .models import Ticket, Comment, Status, Category
+from .models import Ticket, Comment, Status, Category, Priority
 from django.contrib.auth.models import User
 
 
@@ -118,3 +118,35 @@ class CategoryForm(forms.ModelForm):
             raise forms.ValidationError("Название категории не может быть пустым.")
 
         return name
+
+
+class PriorityForm(forms.ModelForm):
+    class Meta:
+        model = Priority
+        fields = ("name", "level")
+        labels = {
+            "name": "Название приоритета",
+            "level": "Уровень приоритета",
+        }
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "Например, Высокий"}),
+            "level": forms.NumberInput(attrs={"min": 1, "placeholder": "Например, 3"}),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+
+        if not name:
+            raise forms.ValidationError("Название приоритета не может быть пустым.")
+
+        return name
+
+    def clean_level(self):
+        level = self.cleaned_data["level"]
+
+        if level < 1:
+            raise forms.ValidationError(
+                "Уровень приоритета должен быть положительным числом."
+            )
+
+        return level

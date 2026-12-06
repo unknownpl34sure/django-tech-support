@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление приоритета{% endblock %}
+
+{% block content %}
+<h1>Удаление приоритета</h1>
+
+<p>
+    Ты действительно хочешь удалить приоритет
+    <strong>{{ priority.name }}</strong>?
+</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    <button type="submit">Да, удалить</button>
+    <a href="{% url 'priority_list' %}">Отмена</a>
+</form>
+{% endblock %}
