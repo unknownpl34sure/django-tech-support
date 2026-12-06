@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Назначение исполнителей{% endblock %}
+
+{% block content %}
+<h1>Назначение исполнителей</h1>
+
+<p>Заявка: <strong>{{ ticket.title }}</strong></p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Сохранить исполнителей</button>
+</form>
+
+<p>
+    <a href="{% url 'ticket_detail' ticket.pk %}">
+        Вернуться к заявке
+    </a>
+</p>
+{% endblock %}

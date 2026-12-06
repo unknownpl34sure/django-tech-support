@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Изменение статуса заявки{% endblock %}
+
+{% block content %}
+<h1>Изменение статуса заявки</h1>
+
+<p>
+    Заявка: <strong>{{ ticket.title }}</strong>
+</p>
+
+<p>
+    Текущий статус: <strong>{{ ticket.status.name }}</strong>
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Сохранить статус</button>
+</form>
+
+<p>
+    <a href="{% url 'ticket_detail' ticket.pk %}">
+        Вернуться к заявке
+    </a>
+</p>
+{% endblock %}

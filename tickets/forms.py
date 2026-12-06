@@ -1,5 +1,6 @@
 from django import forms
-from .models import Ticket, Comment
+from .models import Ticket, Comment, Status
+from django.contrib.auth.models import User
 
 
 class TicketCreateForm(forms.ModelForm):
@@ -61,3 +62,33 @@ class CommentForm(forms.ModelForm):
             )
 
         return text
+
+
+class TicketAssignForm(forms.ModelForm):
+    class Meta:
+        model = Ticket
+        fields = ("assignees",)
+
+        labels = {
+            "assignees": "Исполнители",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["assignees"].queryset = User.objects.filter(profile__role="support")
+
+        self.fields["assignees"].required = False
+
+
+class TicketStatusForm(forms.ModelForm):
+    class Meta:
+        model = Ticket
+        fields = ("status",)
+        labels = {
+            "status": "Новый статус",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["status"].queryset = Status.objects.all()

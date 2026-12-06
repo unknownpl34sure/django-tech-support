@@ -68,6 +68,46 @@
     </a>
 </p>
 
+<hr>
+
+<h2>История изменений</h2>
+
+{% if ticket.history.all %}
+{% for record in ticket.history.all %}
+<div class="history-item">
+    <p>
+        <strong>Дата:</strong>
+        {{ record.changed_at|date:"d.m.Y H:i" }}
+    </p>
+
+    <p>
+        <strong>Кто изменил:</strong>
+        {{ record.changed_by.username }}
+    </p>
+
+    <p>
+        <strong>Старый статус:</strong>
+        {{ record.old_status.name }}
+    </p>
+
+    <p>
+        <strong>Новый статус:</strong>
+        {{ record.new_status.name }}
+    </p>
+
+    {% if record.comment %}
+    <p>
+        <strong>Комментарий:</strong>
+        {{ record.comment }}
+    </p>
+    {% endif %}
+</div>
+<hr>
+{% endfor %}
+{% else %}
+<p>История изменений пока пуста.</p>
+{% endif %}
+
 <p>
     <a href="/tickets/list/">Вернуться к списку заявок</a>
 </p>
