@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 
 from .forms import (
     TicketCreateForm,
@@ -8,7 +9,7 @@ from .forms import (
     TicketAssignForm,
     TicketStatusForm,
 )
-from .models import Status, Ticket, Comment, TicketHistory
+from .models import Status, Ticket, Comment, TicketHistory, Category, Priority
 
 
 @login_required
@@ -41,18 +42,65 @@ def ticket_list_view(request):
 
     if user.is_superuser or user.profile.role == "admin":
         tickets = Ticket.objects.all()
-
     elif user.profile.role == "support":
         tickets = Ticket.objects.filter(assignees=user)
-
     else:
         tickets = Ticket.objects.filter(author=user)
+
+    # Поиск по названию и описанию
+    search_query = request.GET.get("search", "")
+
+    if search_query:
+        tickets = tickets.filter(
+            Q(title__icontains=search_query) | Q(description__icontains=search_query)
+        )
+
+    # Фильтрация по статусу
+    status_id = request.GET.get("status")
+    if status_id:
+        tickets = tickets.filter(status_id=status_id)
+        status_id = int(status_id)
+
+    # Фильтрация по категории
+    category_id = request.GET.get("category")
+    if category_id:
+        tickets = tickets.filter(category_id=category_id)
+        category_id = int(category_id)
+
+    # Фильтрация по приоритету
+    priority_id = request.GET.get("priority")
+    if priority_id:
+        tickets = tickets.filter(priority_id=priority_id)
+        priority_id = int(priority_id)
 
     tickets = tickets.select_related(
         "author", "category", "priority", "status"
     ).order_by("-created_at")
 
-    return render(request, "tickets/ticket_list.html", {"tickets": tickets})
+    # Подготовка вариантов фильтров
+    statuses = Status.objects.all()
+    categories = Category.objects.all()
+    priorities = Priority.objects.all()
+
+    status_options = [(item.id, item.name, item.id == status_id) for item in statuses]
+
+    category_options = [
+        (item.id, item.name, item.id == category_id) for item in categories
+    ]
+
+    priority_options = [
+        (item.id, item.name, item.id == priority_id) for item in priorities
+    ]
+
+    context = {
+        "tickets": tickets,
+        "search_query": search_query,
+        "status_options": status_options,
+        "category_options": category_options,
+        "priority_options": priority_options,
+    }
+
+    return render(request, "tickets/ticket_list.html", context)
 
 
 @login_required

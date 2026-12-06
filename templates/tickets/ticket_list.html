@@ -5,6 +5,55 @@
 {% block content %}
 <h1>Заявки</h1>
 
+<form method="get">
+    <p>
+        <label for="search">Поиск по заявкам:</label>
+        <input type="text" name="search" id="search" value="{{ search_query }}"
+            placeholder="Введите название или описание">
+    </p>
+
+    <p>
+        <label for="status">Статус:</label>
+        <select name="status" id="status">
+            <option value="">Все статусы</option>
+            {% for value, label, is_selected in status_options %}
+            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
+                {{ label }}
+            </option>
+            {% endfor %}
+        </select>
+    </p>
+
+    <p>
+        <label for="category">Категория:</label>
+        <select name="category" id="category">
+            <option value="">Все категории</option>
+            {% for value, label, is_selected in category_options %}
+            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
+                {{ label }}
+            </option>
+            {% endfor %}
+        </select>
+    </p>
+
+    <p>
+        <label for="priority">Приоритет:</label>
+        <select name="priority" id="priority">
+            <option value="">Все приоритеты</option>
+            {% for value, label, is_selected in priority_options %}
+            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
+                {{ label }}
+            </option>
+            {% endfor %}
+        </select>
+    </p>
+
+    <button type="submit">Найти</button>
+    <a href="{% url 'ticket_list' %}">Сбросить фильтры</a>
+</form>
+
+<hr>
+
 {% if tickets %}
 <table>
     <thead>
@@ -34,7 +83,7 @@
     </tbody>
 </table>
 {% else %}
-<p>Заявок пока нет.</p>
+<p>Заявок по заданным условиям не найдено.</p>
 {% endif %}
 
 <p>
