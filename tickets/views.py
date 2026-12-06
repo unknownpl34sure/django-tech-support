@@ -11,6 +11,7 @@ from .forms import (
     TicketStatusForm,
     CategoryForm,
     PriorityForm,
+    StatusForm,
 )
 from .models import Status, Ticket, Comment, TicketHistory, Category, Priority
 
@@ -367,3 +368,69 @@ def priority_delete_view(request, pk):
     return render(
         request, "tickets/priority_confirm_delete.html", {"priority": priority}
     )
+
+
+@login_required
+def status_list_view(request):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    statuses = Status.objects.all().order_by("name")
+
+    return render(request, "tickets/status_list.html", {"statuses": statuses})
+
+
+@login_required
+def status_create_view(request):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    if request.method == "POST":
+        form = StatusForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("status_list")
+    else:
+        form = StatusForm()
+
+    return render(
+        request, "tickets/status_form.html", {"form": form, "title": "Создание статуса"}
+    )
+
+
+@login_required
+def status_update_view(request, pk):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    status = get_object_or_404(Status, pk=pk)
+
+    if request.method == "POST":
+        form = StatusForm(request.POST, instance=status)
+
+        if form.is_valid():
+            form.save()
+            return redirect("status_list")
+    else:
+        form = StatusForm(instance=status)
+
+    return render(
+        request,
+        "tickets/status_form.html",
+        {"form": form, "title": "Редактирование статуса"},
+    )
+
+
+@login_required
+def status_delete_view(request, pk):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    status = get_object_or_404(Status, pk=pk)
+
+    if request.method == "POST":
+        status.delete()
+        return redirect("status_list")
+
+    return render(request, "tickets/status_confirm_delete.html", {"status": status})

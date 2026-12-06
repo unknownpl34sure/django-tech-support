@@ -27,6 +27,7 @@
                 {% if user.is_superuser or user.profile.role == "admin" %}
                 <a href="{% url 'category_list' %}">Категории</a>
                 <a href="{% url 'priority_list' %}">Приоритеты</a>
+                <a href="{% url 'status_list' %}">Статусы</a>
                 {% endif %}
 
                 <form method="post" action="/users/logout/" style="display: inline;">

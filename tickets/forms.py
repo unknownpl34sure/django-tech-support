@@ -150,3 +150,23 @@ class PriorityForm(forms.ModelForm):
             )
 
         return level
+
+
+class StatusForm(forms.ModelForm):
+    class Meta:
+        model = Status
+        fields = ("name",)
+        labels = {
+            "name": "Название статуса",
+        }
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "Например, На проверке"}),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+
+        if not name:
+            raise forms.ValidationError("Название статуса не может быть пустым.")
+
+        return name
