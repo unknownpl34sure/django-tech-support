@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Добавление комментария{% endblock %}
+
+{% block content %}
+<h1>Добавление комментария</h1>
+
+<h2>Заявка №{{ ticket.id }} — {{ ticket.title }}</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Отправить комментарий</button>
+</form>
+
+<p>
+    <a href="{% url 'ticket_detail' ticket.pk %}">
+        Вернуться к заявке
+    </a>
+</p>
+{% endblock %}

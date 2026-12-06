@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои заявки{% endblock %}
+
+{% block content %}
+<h1>Заявки</h1>
+
+{% if tickets %}
+<table>
+    <thead>
+        <tr>
+            <th>Тема</th>
+            <th>Категория</th>
+            <th>Приоритет</th>
+            <th>Статус</th>
+            <th>Дата создания</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for ticket in tickets %}
+        <tr>
+            <td>
+                <a href="{% url 'ticket_detail' ticket.pk %}">
+                    {{ ticket.title }}
+                </a>
+            </td>
+            <td>{{ ticket.category }}</td>
+            <td>{{ ticket.priority }}</td>
+            <td>{{ ticket.status }}</td>
+            <td>{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Заявок пока нет.</p>
+{% endif %}
+
+<p>
+    <a href="/tickets/create/">Создать новую заявку</a>
+</p>
+{% endblock %}

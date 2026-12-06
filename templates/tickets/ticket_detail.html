@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Заявка №{{ ticket.id }}{% endblock %}
+
+{% block content %}
+<h1>Заявка №{{ ticket.id }}</h1>
+
+<h2>{{ ticket.title }}</h2>
+
+<p>
+    <strong>Описание:</strong>
+    {{ ticket.description }}
+</p>
+
+<p>
+    <strong>Автор:</strong>
+    {{ ticket.author.username }}
+</p>
+
+<p>
+    <strong>Категория:</strong>
+    {{ ticket.category }}
+</p>
+
+<p>
+    <strong>Приоритет:</strong>
+    {{ ticket.priority }}
+</p>
+
+<p>
+    <strong>Статус:</strong>
+    {{ ticket.status }}
+</p>
+
+<p>
+    <strong>Дата создания:</strong>
+    {{ ticket.created_at|date:"d.m.Y H:i" }}
+</p>
+
+<p>
+    <strong>Последнее обновление:</strong>
+    {{ ticket.updated_at|date:"d.m.Y H:i" }}
+</p>
+
+<hr>
+
+<h2>Комментарии</h2>
+
+{% if ticket.comments.all %}
+{% for comment in ticket.comments.all %}
+<div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 5px;">
+    <strong>{{ comment.author.username }}</strong>
+
+    <small>
+        {{ comment.created_at|date:"d.m.Y H:i" }}
+    </small>
+
+    <p>{{ comment.text|linebreaks }}</p>
+</div>
+{% endfor %}
+{% else %}
+<p>Комментариев пока нет.</p>
+{% endif %}
+
+<p>
+    <a href="{% url 'comment_create' ticket.pk %}">
+        Добавить комментарий
+    </a>
+</p>
+
+<p>
+    <a href="/tickets/list/">Вернуться к списку заявок</a>
+</p>
+{% endblock %}

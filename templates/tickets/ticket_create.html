@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Создание заявки{% endblock %}
+
+{% block content %}
+<h1>Создание заявки</h1>
+
+<p>
+    Опишите проблему, с которой вы столкнулись.
+    Сотрудник технической поддержки рассмотрит ваше обращение.
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Отправить заявку</button>
+</form>
+
+<p>
+    <a href="/">Вернуться на главную</a>
+</p>
+{% endblock %}

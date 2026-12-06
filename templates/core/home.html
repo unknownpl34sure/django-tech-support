@@ -21,6 +21,24 @@
 </ul>
 
 <p>
+    {% if user.is_authenticated %}
+<h2>Работа с заявками</h2>
+
+<p>
+    <a href="/tickets/create/">Создать заявку</a>
+</p>
+
+<p>
+    <a href="/tickets/list/">Мои заявки</a>
+</p>
+{% else %}
+<p>
     <a href="/users/register/">Зарегистрироваться</a>
+</p>
+
+<p>
+    <a href="/users/login/">Войти в систему</a>
+</p>
+{% endif %}
 </p>
 {% endblock %}
