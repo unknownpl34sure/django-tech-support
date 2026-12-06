@@ -2,12 +2,14 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from django.http import HttpResponseForbidden
 
 from .forms import (
     TicketCreateForm,
     CommentForm,
     TicketAssignForm,
     TicketStatusForm,
+    CategoryForm,
 )
 from .models import Status, Ticket, Comment, TicketHistory, Category, Priority
 
@@ -223,4 +225,74 @@ def ticket_status_update_view(request, pk):
 
     return render(
         request, "tickets/ticket_status_update.html", {"form": form, "ticket": ticket}
+    )
+
+
+@login_required
+def category_list_view(request):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    categories = Category.objects.all().order_by("name")
+
+    return render(request, "tickets/category_list.html", {"categories": categories})
+
+
+@login_required
+def category_create_view(request):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    if request.method == "POST":
+        form = CategoryForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("category_list")
+    else:
+        form = CategoryForm()
+
+    return render(
+        request,
+        "tickets/category_form.html",
+        {"form": form, "title": "Создание категории"},
+    )
+
+
+@login_required
+def category_update_view(request, pk):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    category = get_object_or_404(Category, pk=pk)
+
+    if request.method == "POST":
+        form = CategoryForm(request.POST, instance=category)
+
+        if form.is_valid():
+            form.save()
+            return redirect("category_list")
+    else:
+        form = CategoryForm(instance=category)
+
+    return render(
+        request,
+        "tickets/category_form.html",
+        {"form": form, "title": "Редактирование категории"},
+    )
+
+
+@login_required
+def category_delete_view(request, pk):
+    if not request.user.is_superuser and request.user.profile.role != "admin":
+        return HttpResponseForbidden("У вас нет доступа к этой странице.")
+
+    category = get_object_or_404(Category, pk=pk)
+
+    if request.method == "POST":
+        category.delete()
+        return redirect("category_list")
+
+    return render(
+        request, "tickets/category_confirm_delete.html", {"category": category}
     )

@@ -10,4 +10,14 @@ urlpatterns = [
         "<int:pk>/status/", views.ticket_status_update_view, name="ticket_status_update"
     ),
     path("<int:pk>/", views.ticket_detail_view, name="ticket_detail"),
+    path("categories/", views.category_list_view, name="category_list"),
+    path("categories/create/", views.category_create_view, name="category_create"),
+    path(
+        "categories/<int:pk>/edit/", views.category_update_view, name="category_update"
+    ),
+    path(
+        "categories/<int:pk>/delete/",
+        views.category_delete_view,
+        name="category_delete",
+    ),
 ]

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление категории{% endblock %}
+
+{% block content %}
+<h1>Удаление категории</h1>
+
+<p>
+    Ты действительно хочешь удалить категорию
+    <strong>{{ category.name }}</strong>?
+</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    <button type="submit">Да, удалить</button>
+    <a href="{% url 'category_list' %}">Отмена</a>
+</form>
+{% endblock %}

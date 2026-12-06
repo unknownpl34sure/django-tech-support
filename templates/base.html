@@ -13,6 +13,7 @@
 
 <body>
 
+
     <header>
         <nav>
             <a href="/">Техподдержка</a>
@@ -22,6 +23,10 @@
                 <span style="color: white;">
                     {{ user.username }}
                 </span>
+
+                {% if user.is_superuser or user.profile.role == "admin" %}
+                <a href="{% url 'category_list' %}">Категории</a>
+                {% endif %}
 
                 <form method="post" action="/users/logout/" style="display: inline;">
                     {% csrf_token %}
@@ -34,6 +39,7 @@
             </div>
         </nav>
     </header>
+
 
     <main>
         {% if messages %}

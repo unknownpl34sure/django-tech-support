@@ -1,5 +1,5 @@
 from django import forms
-from .models import Ticket, Comment, Status
+from .models import Ticket, Comment, Status, Category
 from django.contrib.auth.models import User
 
 
@@ -92,3 +92,29 @@ class TicketStatusForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["status"].queryset = Status.objects.all()
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ("name", "description")
+        labels = {
+            "name": "Название категории",
+            "description": "Описание",
+        }
+        widgets = {
+            "name": forms.TextInput(
+                attrs={"placeholder": "Например, Проблемы с программой"}
+            ),
+            "description": forms.Textarea(
+                attrs={"rows": 4, "placeholder": "Опишите категорию проблемы"}
+            ),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+
+        if not name:
+            raise forms.ValidationError("Название категории не может быть пустым.")
+
+        return name
