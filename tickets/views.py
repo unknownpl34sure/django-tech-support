@@ -195,12 +195,21 @@ def ticket_assign_view(request, pk):
 
 @login_required
 def ticket_status_update_view(request, pk):
-    if not request.user.is_superuser:
+    ticket = get_object_or_404(Ticket, pk=pk)
+
+    user = request.user
+
+    if user.is_superuser or user.profile.role == "admin":
+        pass
+    elif (
+        user.profile.role == "support" and ticket.assignees.filter(pk=user.pk).exists()
+    ):
+        pass
+    else:
         from django.core.exceptions import PermissionDenied
 
         raise PermissionDenied
 
-    ticket = get_object_or_404(Ticket, pk=pk)
     old_status = ticket.status
 
     if request.method == "POST":
