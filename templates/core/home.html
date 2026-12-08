@@ -3,42 +3,41 @@
 {% block title %}Главная страница{% endblock %}
 
 {% block content %}
-<h1>Система учета заявок технической поддержки</h1>
+<div class="home-page">
+    <section class="home-hero">
+        <h1>Система учета заявок технической поддержки</h1>
 
-<p>
-    Добро пожаловать в систему учета и обработки заявок
-    технической поддержки!
-</p>
+        <p class="home-description">
+            Удобная система для создания, обработки и отслеживания
+            заявок технической поддержки.
+        </p>
 
-<h2>Возможности системы</h2>
 
-<ul>
-    <li>Создание заявок на техническую поддержку.</li>
-    <li>Просмотр и отслеживание заявок.</li>
-    <li>Назначение исполнителей.</li>
-    <li>Обработка заявок и изменение их статусов.</li>
-    <li>Общение с исполнителями через комментарии.</li>
-</ul>
+        {% if user.is_authenticated %}
+        <div class="home-actions">
+            <a href="{% url 'ticket_create' %}" class="home-button primary-button">
+                Создать заявку
+            </a>
 
-<p>
-    {% if user.is_authenticated %}
-<h2>Работа с заявками</h2>
+            <a href="{% url 'ticket_list' %}" class="home-button secondary-button">
+                Заявки
+            </a>
+        </div>
+        {% endif %}
 
-<p>
-    <a href="/tickets/create/">Создать заявку</a>
-</p>
+    </section>
 
-<p>
-    <a href="/tickets/list/">Мои заявки</a>
-</p>
-{% else %}
-<p>
-    <a href="/users/register/">Зарегистрироваться</a>
-</p>
+    {% if not user.is_authenticated %}
+    <div class="login-section">
+        <a href="{% url 'login' %}" class="home-button primary-button">
+            Войти
+        </a>
 
-<p>
-    <a href="/users/login/">Войти в систему</a>
-</p>
-{% endif %}
-</p>
+        <p class="register-hint">
+            Нет аккаунта?
+            <a href="{% url 'register' %}">Зарегистрироваться</a>
+        </p>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}

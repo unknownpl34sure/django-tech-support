@@ -73,11 +73,14 @@ class TicketAssignForm(forms.ModelForm):
             "assignees": "Исполнители",
         }
 
+        widgets = {
+            "assignees": forms.CheckboxSelectMultiple(),
+        }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.fields["assignees"].queryset = User.objects.filter(profile__role="support")
-
         self.fields["assignees"].required = False
 
 

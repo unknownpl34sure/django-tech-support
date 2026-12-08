@@ -3,41 +3,50 @@
 {% block title %}Категории проблем{% endblock %}
 
 {% block content %}
-<h1>Категории проблем</h1>
+<div class="categories-page">
 
-<p>
-    <a href="{% url 'category_create' %}">Добавить категорию</a>
-</p>
+    <div class="categories-header">
+        <h1>Категории проблем</h1>
+        <a href="{% url 'category_create' %}" class="home-button primary-button">
+            Добавить категорию
+        </a>
+    </div>
 
-{% if categories %}
-<table>
-    <thead>
-        <tr>
-            <th>Название</th>
-            <th>Описание</th>
-            <th>Действия</th>
-        </tr>
-    </thead>
+    {% if categories %}
+    <div class="categories-table-wrapper">
+        <table class="categories-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Описание</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
 
-    <tbody>
-        {% for category in categories %}
-        <tr>
-            <td>{{ category.name }}</td>
-            <td>{{ category.description|default:"Нет описания" }}</td>
-            <td>
-                <a href="{% url 'category_update' category.pk %}">Изменить</a>
-                |
-                <a href="{% url 'category_delete' category.pk %}">Удалить</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% else %}
-<p>Категории пока не созданы.</p>
-{% endif %}
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td class="category-name">{{ category.name }}</td>
+                    <td>{{ category.description|default:"Нет описания" }}</td>
+                    <td class="category-actions">
+                        <a href="{% url 'category_update' category.pk %}" class="category-edit-button">Изменить</a>
 
-<p>
-    <a href="{% url 'ticket_list' %}">Вернуться к заявкам</a>
-</p>
+                        <a href="{% url 'category_delete' category.pk %}" class="category-delete-button">Удалить</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="categories-empty">Категории пока не созданы.</p>
+    {% endif %}
+
+    <div class="categories-footer">
+        <a href="{% url 'ticket_list' %}" class="reset-button">
+            Вернуться к заявкам
+        </a>
+    </div>
+
+</div>
 {% endblock %}

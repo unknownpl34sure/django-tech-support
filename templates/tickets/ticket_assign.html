@@ -3,20 +3,32 @@
 {% block title %}Назначение исполнителей{% endblock %}
 
 {% block content %}
-<h1>Назначение исполнителей</h1>
+<div class="assign-page">
+    <div class="assign-card">
+        <h1>Назначение исполнителей</h1>
 
-<p>Заявка: <strong>{{ ticket.title }}</strong></p>
+        <div class="assign-ticket-info">
+            <span>Заявка</span>
+            <strong>{{ ticket.title }}</strong>
+        </div>
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
+        <form method="post">
+            {% csrf_token %}
 
-    <button type="submit">Сохранить исполнителей</button>
-</form>
+            <div class="assign-form">
+                {{ form.as_p }}
+            </div>
 
-<p>
-    <a href="{% url 'ticket_detail' ticket.pk %}">
-        Вернуться к заявке
-    </a>
-</p>
+            <div class="assign-actions">
+                <button type="submit" class="home-button primary-button">
+                    Сохранить исполнителей
+                </button>
+
+                <a href="{% url 'ticket_detail' ticket.pk %}" class="reset-button">
+                    Вернуться к заявке
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}

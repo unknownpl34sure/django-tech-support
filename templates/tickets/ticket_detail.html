@@ -3,112 +3,111 @@
 {% block title %}Заявка №{{ ticket.id }}{% endblock %}
 
 {% block content %}
-<h1>Заявка №{{ ticket.id }}</h1>
 
-<h2>{{ ticket.title }}</h2>
+<div class="ticket-detail-page">
 
-<p>
-    <strong>Описание:</strong>
-    {{ ticket.description }}
-</p>
+    <div class="detail-header">
+        <h1>Заявка №{{ ticket.id }}</h1>
+        <span class="detail-status">{{ ticket.status }}</span>
+    </div>
 
-<p>
-    <strong>Автор:</strong>
-    {{ ticket.author.username }}
-</p>
+    <section class="detail-card">
+        <h2>{{ ticket.title }}</h2>
 
-<p>
-    <strong>Категория:</strong>
-    {{ ticket.category }}
-</p>
+        <div class="detail-description">
+            <strong>Описание</strong>
+            <p>{{ ticket.description|linebreaks }}</p>
+        </div>
 
-<p>
-    <strong>Приоритет:</strong>
-    {{ ticket.priority }}
-</p>
+        <div class="detail-info-grid">
+            <div class="detail-info-item">
+                <strong>Автор</strong>
+                <span>{{ ticket.author.username }}</span>
+            </div>
 
-<p>
-    <strong>Статус:</strong>
-    {{ ticket.status }}
-</p>
+            <div class="detail-info-item">
+                <strong>Категория</strong>
+                <span>{{ ticket.category }}</span>
+            </div>
 
-<p>
-    <strong>Дата создания:</strong>
-    {{ ticket.created_at|date:"d.m.Y H:i" }}
-</p>
+            <div class="detail-info-item">
+                <strong>Приоритет</strong>
+                <span>{{ ticket.priority }}</span>
+            </div>
 
-<p>
-    <strong>Последнее обновление:</strong>
-    {{ ticket.updated_at|date:"d.m.Y H:i" }}
-</p>
+            <div class="detail-info-item">
+                <strong>Дата создания</strong>
+                <span>{{ ticket.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
 
-<hr>
+            <div class="detail-info-item">
+                <strong>Последнее обновление</strong>
+                <span>{{ ticket.updated_at|date:"d.m.Y H:i" }}</span>
+            </div>
+        </div>
+    </section>
 
-<h2>Комментарии</h2>
+    <section class="detail-section">
+        <h2>Комментарии</h2>
 
-{% if ticket.comments.all %}
-{% for comment in ticket.comments.all %}
-<div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 5px;">
-    <strong>{{ comment.author.username }}</strong>
+        {% if ticket.comments.all %}
+        {% for comment in ticket.comments.all %}
+        <div class="comment-card">
+            <div class="comment-header">
+                <strong>{{ comment.author.username }}</strong>
+                <small>{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+            </div>
 
-    <small>
-        {{ comment.created_at|date:"d.m.Y H:i" }}
-    </small>
+            <p>{{ comment.text|linebreaks }}</p>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="empty-message">Комментариев пока нет.</p>
+        {% endif %}
 
-    <p>{{ comment.text|linebreaks }}</p>
-</div>
-{% endfor %}
-{% else %}
-<p>Комментариев пока нет.</p>
-{% endif %}
+        {% if can_comment %}
+        <a href="{% url 'comment_create' ticket.pk %}" class="home-button primary-button">
+            Добавить комментарий
+        </a>
+        {% endif %}
+    </section>
 
-<p>
-    <a href="{% url 'comment_create' ticket.pk %}">
-        Добавить комментарий
-    </a>
-</p>
+    {% if can_view_history %}
+    <section class="detail-section">
+        <h2>История изменений</h2>
 
-<hr>
-
-<h2>История изменений</h2>
-
-{% if ticket.history.all %}
-{% for record in ticket.history.all %}
-<div class="history-item">
-    <p>
-        <strong>Дата:</strong>
-        {{ record.changed_at|date:"d.m.Y H:i" }}
-    </p>
-
-    <p>
-        <strong>Кто изменил:</strong>
-        {{ record.changed_by.username }}
-    </p>
-
-    <p>
-        <strong>Старый статус:</strong>
-        {{ record.old_status.name }}
-    </p>
-
-    <p>
-        <strong>Новый статус:</strong>
-        {{ record.new_status.name }}
-    </p>
-
-    {% if record.comment %}
-    <p>
-        <strong>Комментарий:</strong>
-        {{ record.comment }}
-    </p>
+        {% if ticket.history.all %}
+        {% for record in ticket.history.all %}
+        <div class="history-card">
+            <div class="history-date">{{ record.changed_at|date:"d.m.Y H:i" }}</div>
+            <p><strong>Кто изменил:</strong> {{ record.changed_by.username }}</p>
+            <p><strong>Старый статус:</strong> {{ record.old_status.name }}</p>
+            <p><strong>Новый статус:</strong> {{ record.new_status.name }}</p>
+            {% if record.comment %}
+            <p><strong>Комментарий:</strong> {{ record.comment }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="empty-message">История изменений пока пуста.</p>
+        {% endif %}
+    </section>
     {% endif %}
-</div>
-<hr>
-{% endfor %}
-{% else %}
-<p>История изменений пока пуста.</p>
-{% endif %}
 
-<p>
-    <a href="/tickets/list/">Вернуться к списку заявок</a>
-</p>
-{% endblock %}
+    <div class="detail-footer">
+
+        {% if can_assign %}
+        <a href="{% url 'ticket_assign' ticket.pk %}" class="home-button primary-button">
+            Назначить исполнителя
+        </a>
+        {% endif %}
+
+        {% if can_change_status %}
+        <a href="{% url 'ticket_status_update' ticket.pk %}" class="home-button primary-button">
+            Изменить статус
+        </a>
+        {% endif %}
+
+    </div>
+
+    {% endblock %}

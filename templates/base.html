@@ -14,33 +14,47 @@
 <body>
 
 
+
     <header>
         <nav>
             <a href="/">Техподдержка</a>
 
-            <div>
-                {% if user.is_authenticated %}
-                <span style="color: white;">
-                    {{ user.username }}
-                </span>
+            {% if user.is_authenticated %}
+            <div class="nav-right">
+                <div class="user-actions">
+                    {% if user.is_superuser or user.profile.role == "admin" %}
+                    <div class="admin-menu">
+                        <button type="button" class="admin-menu-button"
+                            onclick="this.parentElement.classList.toggle('active')">
+                            {{ user.username }}
+                        </button>
 
-                {% if user.is_superuser or user.profile.role == "admin" %}
-                <a href="{% url 'category_list' %}">Категории</a>
-                <a href="{% url 'priority_list' %}">Приоритеты</a>
-                <a href="{% url 'status_list' %}">Статусы</a>
-                {% endif %}
+                        <div class="admin-dropdown">
+                            <a href="{% url 'category_list' %}">Категории</a>
+                            <a href="{% url 'priority_list' %}">Приоритеты</a>
+                            <a href="{% url 'status_list' %}">Статусы</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <span class="username">{{ user.username }}</span>
+                    {% endif %}
 
-                <form method="post" action="/users/logout/" style="display: inline;">
-                    {% csrf_token %}
-                    <button type="submit">Выйти</button>
-                </form>
-                {% else %}
+                    <form method="post" action="/users/logout/">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-button">Выйти</button>
+                    </form>
+                </div>
+
+            </div>
+            {% else %}
+            <div class="guest-links">
                 <a href="/users/register/">Регистрация</a>
                 <a href="/users/login/">Вход</a>
-                {% endif %}
             </div>
+            {% endif %}
         </nav>
     </header>
+
 
 
     <main>

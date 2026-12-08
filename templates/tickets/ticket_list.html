@@ -3,90 +3,115 @@
 {% block title %}Мои заявки{% endblock %}
 
 {% block content %}
-<h1>Заявки</h1>
 
-<form method="get">
-    <p>
-        <label for="search">Поиск по заявкам:</label>
-        <input type="text" name="search" id="search" value="{{ search_query }}"
-            placeholder="Введите название или описание">
-    </p>
+<div class="tickets-page">
 
-    <p>
-        <label for="status">Статус:</label>
-        <select name="status" id="status">
-            <option value="">Все статусы</option>
-            {% for value, label, is_selected in status_options %}
-            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
-                {{ label }}
-            </option>
-            {% endfor %}
-        </select>
-    </p>
+    <div class="tickets-header">
+        <h1>Заявки</h1>
 
-    <p>
-        <label for="category">Категория:</label>
-        <select name="category" id="category">
-            <option value="">Все категории</option>
-            {% for value, label, is_selected in category_options %}
-            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
-                {{ label }}
-            </option>
-            {% endfor %}
-        </select>
-    </p>
+        <a href="{% url 'ticket_create' %}" class="home-button primary-button">
+            Создать заявку
+        </a>
+    </div>
 
-    <p>
-        <label for="priority">Приоритет:</label>
-        <select name="priority" id="priority">
-            <option value="">Все приоритеты</option>
-            {% for value, label, is_selected in priority_options %}
-            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
-                {{ label }}
-            </option>
-            {% endfor %}
-        </select>
-    </p>
+    <div class="ticket-filters">
+        <form method="get">
 
-    <button type="submit">Найти</button>
-    <a href="{% url 'ticket_list' %}">Сбросить фильтры</a>
-</form>
+            <div class="filters-grid">
 
-<hr>
+                <div class="filter-field">
+                    <label for="search">Поиск по заявкам</label>
+                    <input type="text" name="search" id="search" value="{{ search_query }}"
+                        placeholder="Название или описание">
+                </div>
 
-{% if tickets %}
-<table>
-    <thead>
-        <tr>
-            <th>Тема</th>
-            <th>Категория</th>
-            <th>Приоритет</th>
-            <th>Статус</th>
-            <th>Дата создания</th>
-        </tr>
-    </thead>
+                <div class="filter-field">
+                    <label for="status">Статус</label>
+                    <select name="status" id="status">
+                        <option value="">Все статусы</option>
+                        {% for value, label, is_selected in status_options %}
+                        <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-    <tbody>
-        {% for ticket in tickets %}
-        <tr>
-            <td>
-                <a href="{% url 'ticket_detail' ticket.pk %}">
-                    {{ ticket.title }}
+                <div class="filter-field">
+                    <label for="category">Категория</label>
+                    <select name="category" id="category">
+                        <option value="">Все категории</option>
+                        {% for value, label, is_selected in category_options %}
+                        <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="priority">Приоритет</label>
+                    <select name="priority" id="priority">
+                        <option value="">Все приоритеты</option>
+                        {% for value, label, is_selected in priority_options %}
+                        <option value="{{ value }}" {% if is_selected %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="home-button primary-button">
+                    Найти
+                </button>
+
+                <a href="{% url 'ticket_list' %}" class="reset-button">
+                    Сбросить фильтры
                 </a>
-            </td>
-            <td>{{ ticket.category }}</td>
-            <td>{{ ticket.priority }}</td>
-            <td>{{ ticket.status }}</td>
-            <td>{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% else %}
-<p>Заявок по заданным условиям не найдено.</p>
-{% endif %}
+            </div>
 
-<p>
-    <a href="/tickets/create/">Создать новую заявку</a>
-</p>
+        </form>
+    </div>
+
+    {% if tickets %}
+    <div class="tickets-table-wrapper">
+        <table class="tickets-table">
+            <thead>
+                <tr>
+                    <th>Тема</th>
+                    <th>Категория</th>
+                    <th>Приоритет</th>
+                    <th>Статус</th>
+                    <th>Дата создания</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>
+                        <a href="{% url 'ticket_detail' ticket.pk %}" class="ticket-title">
+                            {{ ticket.title }}
+                        </a>
+                    </td>
+                    <td>{{ ticket.category }}</td>
+                    <td>{{ ticket.priority }}</td>
+                    <td>{{ ticket.status }}</td>
+                    <td>{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-message">
+        Заявок по заданным условиям не найдено.
+    </p>
+    {% endif %}
+
+</div>
+
 {% endblock %}

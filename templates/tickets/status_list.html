@@ -3,39 +3,48 @@
 {% block title %}Статусы заявок{% endblock %}
 
 {% block content %}
-<h1>Статусы заявок</h1>
+<div class="statuses-page">
 
-<p>
-    <a href="{% url 'status_create' %}">Добавить статус</a>
-</p>
+    <div class="statuses-header">
+        <h1>Статусы заявок</h1>
+        <a href="{% url 'status_create' %}" class="home-button primary-button">
+            Добавить статус
+        </a>
+    </div>
 
-{% if statuses %}
-<table>
-    <thead>
-        <tr>
-            <th>Название</th>
-            <th>Действия</th>
-        </tr>
-    </thead>
+    {% if statuses %}
+    <div class="statuses-table-wrapper">
+        <table class="statuses-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
 
-    <tbody>
-        {% for status in statuses %}
-        <tr>
-            <td>{{ status.name }}</td>
-            <td>
-                <a href="{% url 'status_update' status.pk %}">Изменить</a>
-                |
-                <a href="{% url 'status_delete' status.pk %}">Удалить</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% else %}
-<p>Статусы пока не созданы.</p>
-{% endif %}
+            <tbody>
+                {% for status in statuses %}
+                <tr>
+                    <td class="status-name">{{ status.name }}</td>
+                    <td class="status-actions">
+                        <a href="{% url 'status_update' status.pk %}" class="status-edit-button">Изменить</a>
 
-<p>
-    <a href="{% url 'ticket_list' %}">Вернуться к заявкам</a>
-</p>
+                        <a href="{% url 'status_delete' status.pk %}" class="status-delete-button">Удалить</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="statuses-empty">Статусы пока не созданы.</p>
+    {% endif %}
+
+    <div class="statuses-footer">
+        <a href="{% url 'ticket_list' %}" class="reset-button">
+            Вернуться к заявкам
+        </a>
+    </div>
+
+</div>
 {% endblock %}

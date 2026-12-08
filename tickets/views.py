@@ -47,10 +47,9 @@ def ticket_list_view(request):
     if user.is_superuser or user.profile.role == "admin":
         tickets = Ticket.objects.all()
     elif user.profile.role == "support":
-        tickets = Ticket.objects.filter(assignees=user)
+        tickets = Ticket.objects.all()
     else:
-        tickets = Ticket.objects.filter(author=user)
-
+        tickets = Ticket.objects.all()
     # Поиск по названию и описанию
     search_query = request.GET.get("search", "")
 
@@ -110,24 +109,31 @@ def ticket_list_view(request):
 @login_required
 def ticket_detail_view(request, pk):
     ticket = get_object_or_404(Ticket, pk=pk)
-
     user = request.user
 
-    if user.is_superuser or user.profile.role == "admin":
-        pass
+    is_admin = user.is_superuser or user.profile.role == "admin"
+    is_support = user.profile.role == "support"
+    is_assignee = ticket.assignees.filter(pk=user.pk).exists()
+    is_author = ticket.author == user
 
-    elif user.profile.role == "support":
-        if not ticket.assignees.filter(pk=user.pk).exists():
-            from django.core.exceptions import PermissionDenied
+    can_view_history = is_admin or (is_support and is_assignee)
+    can_comment = is_admin or is_author or (is_support and is_assignee)
+    can_change_status = is_admin or (is_support and is_assignee)
+    can_assign = is_admin
+    can_self_assign = is_support and not is_assignee
 
-            raise PermissionDenied
-
-    elif ticket.author != user:
-        from django.core.exceptions import PermissionDenied
-
-        raise PermissionDenied
-
-    return render(request, "tickets/ticket_detail.html", {"ticket": ticket})
+    return render(
+        request,
+        "tickets/ticket_detail.html",
+        {
+            "ticket": ticket,
+            "can_view_history": can_view_history,
+            "can_comment": can_comment,
+            "can_change_status": can_change_status,
+            "can_assign": can_assign,
+            "can_self_assign": can_self_assign,
+        },
+    )
 
 
 @login_required
@@ -443,3 +449,26 @@ def status_delete_view(request, pk):
         return redirect("status_list")
 
     return render(request, "tickets/status_confirm_delete.html", {"status": status})
+
+
+@login_required
+def ticket_self_assign_view(request, pk):
+    ticket = get_object_or_404(Ticket, pk=pk)
+    user = request.user
+
+    if request.method != "POST":
+        return HttpResponseForbidden()
+
+    if user.is_superuser or user.profile.role == "admin":
+        messages.error(
+            request, "Администраторы назначают исполнителей через отдельную форму."
+        )
+        return redirect("ticket_detail", pk=ticket.pk)
+
+    if user.profile.role != "support":
+        return HttpResponseForbidden()
+
+    ticket.assignees.add(user)
+
+    messages.success(request, "Вы назначены исполнителем этой заявки.")
+    return redirect("ticket_detail", pk=ticket.pk)

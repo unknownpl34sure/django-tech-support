@@ -34,4 +34,9 @@ urlpatterns = [
     path("statuses/create/", views.status_create_view, name="status_create"),
     path("statuses/<int:pk>/edit/", views.status_update_view, name="status_update"),
     path("statuses/<int:pk>/delete/", views.status_delete_view, name="status_delete"),
+    path(
+        "<int:pk>/self-assign/",
+        views.ticket_self_assign_view,
+        name="ticket_self_assign",
+    ),
 ]

@@ -4,19 +4,24 @@
 
 {% block content %}
 
-<h1>Регистрация</h1>
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Регистрация</h1>
 
-<form method="post">
-    {% csrf_token %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
 
-    {{ form.as_p }}
+            <button type="submit" class="home-button primary-button">
+                Зарегистрироваться
+            </button>
+        </form>
 
-    <button type="submit">Зарегистрироваться</button>
-</form>
-
-<p>
-    Уже есть аккаунт?
-    <a href="/users/login/">Войти</a>
-</p>
+        <p class="auth-hint">
+            Уже есть аккаунт?
+            <a href="{% url 'login' %}">Войти</a>
+        </p>
+    </div>
+</div>
 
 {% endblock %}
